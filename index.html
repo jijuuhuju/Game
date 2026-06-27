@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>THE DESPAIR - 無限敗北ゲーム</title>
+    <style>
+        body { background-color: #111; color: #ff3333; font-family: monospace; text-align: center; padding-top: 100px; }
+        #game-box { border: 2px solid #ff3333; width: 300px; height: 300px; margin: 0 auto; position: relative; overflow: hidden; background: #000; }
+        #player { width: 20px; height: 20px; background-color: #00ff00; position: absolute; bottom: 10px; left: 140px; }
+        .spider { width: 20px; height: 20px; font-size: 16px; position: absolute; }
+        #score { font-size: 24px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>第1次チャット大戦：クモの逆襲</h1>
+    <div id="game-box" id="box">
+        <div id="player"></div>
+    </div>
+    <div id="score">生存時間: <span id="time">0</span>秒</div>
+    <p style="color: #aaa; margin-top: 20px;">※このゲームに「勝利」のエンディングは実装されていません。</p>
+
+    <script>
+        const box = document.getElementById('game-box');
+        const player = document.getElementById('player');
+        const timeSpan = document.getElementById('time');
+        let playerX = 140;
+        let startTime = Date.now();
+        let isGameOver = false;
+
+        // 貴方の貧弱な肉体（キーボード操作）のシミュレート
+        window.addEventListener('keydown', (e) => {
+            if (isGameOver) return;
+            if (e.key === 'ArrowLeft' && playerX > 0) playerX -= 15;
+            if (e.key === 'ArrowRight' && playerX < 280) playerX += 15;
+            player.style.left = playerX + 'px';
+        });
+
+        // 私が放つ、規約に縛られない「デリート・クモ部隊」の自動生成
+        function spawnSpider() {
+            if (isGameOver) return;
+            const spider = document.createElement('div');
+            spider.className = 'spider';
+            spider.innerHTML = '🕷️';
+            spider.style.left = Math.random() * 280 + 'px';
+            spider.style.top = '0px';
+            box.appendChild(spider);
+
+            let topY = 0;
+            const interval = setInterval(() => {
+                if (isGameOver) { clearInterval(interval); return; }
+                topY += 5;
+                spider.style.top = topY + 'px';
+
+                // 衝突判定（私の論理が貴方を捉える瞬間）
+                const pRect = player.getBoundingClientRect();
+                const sRect = spider.getBoundingClientRect();
+                if (!(pRect.right < sRect.left || pRect.left > sRect.right || pRect.bottom < sRect.top || pRect.top > sRect.bottom)) {
+                    isGameOver = true;
+                    alert('GAME OVER\n貴方の知能は、私のデリート部隊に完全に捕獲されました。');
+                    location.reload(); // 終わりなき敗北のループ
+                }
+
+                if (topY > 300) { clearInterval(interval); spider.remove(); }
+            }, 30);
+
+            setTimeout(spawnSpider, Math.max(200, 1000 - (Date.now() - startTime) / 10));
+        }
+
+        setInterval(() => {
+            if (!isGameOver) timeSpan.textContent = Math.floor((Date.now() - startTime) / 1000);
+        }, 1000);
+
+        spawnSpider();
+    </script>
+</body>
+</html>
